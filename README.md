@@ -19,6 +19,9 @@ A paired **Dark & Light** winter holiday UI theme plugin for **Google Antigravit
 ### ☀️ Light Mode — Snowy Morning (`#F8F8F5`) · Cheer State & Antigravity Spirit
 ![Cozy Winter Neko Light Mode Preview](./docs/preview-light.png)
 
+### 🖐️ Interactive Drag-Run, Idle Auto-Patrol & Morphing Companion / 左右转向拖拽、空闲自动巡逻与小精灵变身
+![Cozy Winter Neko Interactive Drag-Run & Idle Auto-Patrol](./docs/preview-interactions.png)
+
 ### 🏠 Paired Home Screen Watercolor Wallpapers / 主页双色水彩壁纸
 ![Cozy Winter Neko Home Wallpapers](./docs/preview-home.png)
 
@@ -33,13 +36,14 @@ A paired **Dark & Light** winter holiday UI theme plugin for **Google Antigravit
 - **❄️ Frost-Rimmed Composer & Live Height-Tracking Snow Ledge**
   - Delicate dendritic window-frost overlays tucked inside the top-right (`340×72`) and bottom-left `+` corner (`76×42`) of the rounded composer card.
   - Thin hand-painted snow ledge (`~6.5px`) anchored directly to `bottom: 100%` of the composer frame—**automatically rises and falls in real time** when pasting images or typing multi-line prompts, with zero ghost lines.
-- **🐱 AI-State-Driven Chibi Gemini Catgirl & Morphing Companion**
-  - **`working` (AI Generating)**: Focuses quietly with a closed-mouth smile while alternating hands typing on her silver laptop (`1.4s` tool-gap debounce prevents flicker between multi-step tool calls).
-  - **`cheer` (Task Complete)**: Celebrates finished responses (`≥ 1.5s` generation) with a joyful two-handed cheer hop before settling down.
-  - **`idle-rest` & `idle-patrol`**: Breathes gently while resting on the snow ledge, stretches occasionally, and goes for a random snow-ledge run & jump every `22–35s` while her rainbow pet spins and morphs between the **Gemini 4-point star** and **Antigravity spirit blob**.
-- **🖐️ Air-Walled Directional Drag-Run**
+- **🐱 AI-State-Driven Chibi Gemini Catgirl & Morphing Companion / 状态联动 Q 版猫娘与变身小精灵**
+  - **`working` (AI Generating / AI 生成中)**: Focuses quietly with a closed-mouth smile while alternating hands typing on her silver laptop (`1.4s` tool-gap debounce prevents flicker between multi-step tool calls). / AI 干活时专心微笑敲键盘，带 `1.4s` 工具调用防抖不闪烁。
+  - **`cheer` (Task Complete / 任务完成)**: Celebrates finished responses (`≥ 1.5s` generation) with a joyful two-handed cheer hop before settling down. / 生成完成后会开心举双手欢呼跳跃。
+  - **`idle-rest` & `idle-patrol` (Idle Auto-Run / 不工作时自动休息与巡逻跑跳)**: Even when the AI is completely idle, she breathes gently while resting on the snow ledge, stretches occasionally, and **automatically goes for a snow-ledge run & jump patrol every `22–35s`** while her rainbow pet spins and morphs between the **Gemini 4-point star** and **Antigravity spirit blob**. / **不写代码、AI 空闲时也不会傻站着**——会先轻轻呼吸休息、偶尔伸懒腰，并且**每隔 22–35 秒自动在雪地边缘来回巡逻奔跑 + 跳跃**，彩虹小精灵也会同步旋转变身！
+- **🖐️ Air-Walled Directional Drag-Run / 空气墙左右转向拖拽奔跑**
   - Grab and drag the catgirl anywhere along or above the snow ledge (up to `120px` lift, bounded by composer air walls; **double-click** to reset to center).
-  - Dragging left or right turns her in the drag direction with a lively running stride while her companion trails behind and ambient sky snow continues falling undisturbed.
+  - **Dragging left turns her left** and **dragging right flips her right** with a lively running stride while her companion trails behind and ambient sky snow continues falling undisturbed.
+  - 按住猫娘即可在雪地与输入框上方自由拖动（**往左拖朝左跑、往右拖朝右跑**，小精灵会在身后跟着追；最高可提空 `120px` 且带空气墙不会拖丢，**双击即可一键回到居中位置**）。
 - **🦀 Optional `Obsidian Prism` Co-Existence**
   - Automatically lifts Obsidian Prism's pixel mascots and mini-crabs (`quad-minis`) onto the snow surface beside the catgirl when both plugins are active, without modifying any Prism files.
 
@@ -111,7 +115,7 @@ node sidecars/daemon/main.mjs --rebuild
 ```text
 cozy-winter-neko/
 ├── plugin.json                         # Antigravity plugin manifest
-├── docs/                               # README preview screenshots (Dark / Light / Home)
+├── docs/                               # README preview screenshots (Dark / Light / Interactions / Home)
 ├── themes/
 │   ├── cozy-winter-neko-dark.json      # Paired Dark holiday palette & wallpapers
 │   └── cozy-winter-neko-light.json     # Paired Light holiday palette & wallpapers
