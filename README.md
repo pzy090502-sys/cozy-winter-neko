@@ -1,8 +1,26 @@
 # 🎄 Cozy Winter Neko — Christmas Edition（冬日圣诞特别版）
 
+[![Release](https://img.shields.io/github/v/release/pzy090502-sys/cozy-winter-neko?style=flat-square&color=83A4F6&label=Release)](https://github.com/pzy090502-sys/cozy-winter-neko/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-7AD9A8?style=flat-square)](./LICENSE)
+[![Mode: Dark & Light](https://img.shields.io/badge/Mode-Dark%20%26%20Light-C49EFF?style=flat-square)](#preview--效果预览)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-F5C07A?style=flat-square)](#sidecar-cli-commands--守护进程调试命令)
+
 A paired **Dark & Light** winter holiday UI theme plugin for **Google Antigravity**, featuring hand-painted watercolor Christmas pine boughs, red holly berries, warm golden fairy lights, three-layer parallax drifting snowfall, a frost-rimmed input box, and an interactive chibi **Gemini catgirl** with a morphing rainbow companion.
 
 一套支持 **深色 / 浅色双模式自动切换** 的 Antigravity **冬日圣诞限定版** 主题插件：手绘水彩圣诞松枝、冬青红果、暖金散景灯串、三层视差飘雪、双角冰晶霜纹对话框，以及坐在积雪边上陪你写代码的 **Q 版 Gemini 猫娘 + 双子星 ⇄ Antigravity 彩虹变身小精灵**。
+
+---
+
+## 🖼️ Preview / 效果预览
+
+### 🌙 Dark Mode — Christmas Night (`#10121E`) · Working State & Gemini Star
+![Cozy Winter Neko Dark Mode Preview](./docs/preview-dark.png)
+
+### ☀️ Light Mode — Snowy Morning (`#F8F8F5`) · Cheer State & Antigravity Spirit
+![Cozy Winter Neko Light Mode Preview](./docs/preview-light.png)
+
+### 🏠 Paired Home Screen Watercolor Wallpapers / 主页双色水彩壁纸
+![Cozy Winter Neko Home Wallpapers](./docs/preview-home.png)
 
 ---
 
@@ -29,7 +47,15 @@ A paired **Dark & Light** winter holiday UI theme plugin for **Google Antigravit
 
 ## 🚀 Installation / 安装指南
 
-### 1. Clone into Antigravity Plugins Directory / 克隆到插件目录
+### Option A: Download ZIP from Releases（免 Git 压缩包安装 — 新手推荐）
+
+1. Download **`cozy-winter-neko-v1.0.0.zip`** from the [Latest Release](https://github.com/pzy090502-sys/cozy-winter-neko/releases/latest).
+2. Extract the archive so `plugin.json` sits directly inside the `cozy-winter-neko` plugin folder:
+   - **Windows**: `%USERPROFILE%\.gemini\config\plugins\cozy-winter-neko\`
+   - **macOS / Linux**: `~/.gemini/config/plugins/cozy-winter-neko/`
+3. Restart Antigravity, open **Customizations → Plugins → Cozy Winter Neko (Christmas Edition)** (or **Settings → Appearance → Preset**), and click **Apply** on **Cozy Winter Neko (Christmas)**.
+
+### Option B: Clone with Git（开发者推荐，方便后续一键更新）
 
 **Windows (PowerShell):**
 ```powershell
@@ -85,6 +111,7 @@ node sidecars/daemon/main.mjs --rebuild
 ```text
 cozy-winter-neko/
 ├── plugin.json                         # Antigravity plugin manifest
+├── docs/                               # README preview screenshots (Dark / Light / Home)
 ├── themes/
 │   ├── cozy-winter-neko-dark.json      # Paired Dark holiday palette & wallpapers
 │   └── cozy-winter-neko-light.json     # Paired Light holiday palette & wallpapers
