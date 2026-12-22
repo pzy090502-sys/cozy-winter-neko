@@ -1,0 +1,62 @@
+{
+  "id": "cozy-winter-neko-dark",
+  "label": "Cozy Winter Neko (Christmas)",
+  "mode": "dark",
+  "seeds": {
+    "background": "#10121E",
+    "foreground": "#ECEFF8",
+    "primary": "#83A4F6",
+    "primaryForeground": "#0B1124",
+    "codeForeground": "#D2BAFF",
+    "sidebar": "#0C0E18",
+    "card": "#1A1E2D8C",
+    "homeGlow": "#83A4F622",
+    "border": "#8FA4D41A",
+    "cardBorder": "#9BB0E022",
+    "link": "#8CC8FF",
+    "success": "#7AD9A8",
+    "warning": "#F5C07A",
+    "error": "#F48FB1",
+    "sidebarStrong": "#090B13",
+    "cardStrong": "#1A1E2D",
+    "borderStrong": "#9BB0E038",
+    "cardBorderStrong": "#ADC2F048"
+  },
+  "syntax": {
+    "comment": "#7E8CAE",
+    "punctuation": "#9DAAC9",
+    "property": "#9AC6FF",
+    "deleted": "#F48FB1",
+    "inserted": "#7AD9A8",
+    "tag": "#B29EFF",
+    "constant": "#F5B982",
+    "number": "#F5C07A",
+    "string": "#8CE0B8",
+    "attrName": "#C2AEFF",
+    "builtin": "#7FD4F5",
+    "operator": "#94B4E8",
+    "variable": "#E8ECF8",
+    "attrValue": "#8CE0B8",
+    "keyword": "#C49EFF",
+    "function": "#85BAFF",
+    "className": "#FAD096",
+    "regex": "#F4A4C6"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-dark.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-dark.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/column-dark.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

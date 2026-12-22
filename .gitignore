@@ -1,0 +1,12 @@
+# Runtime state, logs & local PID locks (never commit personal session metadata)
+.rig/
+*.log
+*.log.*
+*.pid
+sidecars/daemon/sidecar.json.disabled
+
+# OS & editor cruft
+.DS_Store
+Thumbs.db
+Desktop.ini
+node_modules/

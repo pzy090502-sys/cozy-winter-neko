@@ -1,0 +1,10 @@
+{
+  "command": "node",
+  "args": [
+    "main.mjs"
+  ],
+  "restart_policy": "always",
+  "display_name": "Cozy Winter Neko Rig",
+  "description": "DOM mount daemon for the Cozy Winter Neko theme: snow ledge, twin-corner frost, catgirl & morphing pet follow the composer height live (static chatColumn is restored by --stop).",
+  "has_web_ui": false
+}

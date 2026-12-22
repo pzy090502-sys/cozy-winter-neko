@@ -1,0 +1,124 @@
+# 🎄 Cozy Winter Neko — Christmas Edition（冬日圣诞特别版）
+
+A paired **Dark & Light** winter holiday UI theme plugin for **Google Antigravity**, featuring hand-painted watercolor Christmas pine boughs, red holly berries, warm golden fairy lights, three-layer parallax drifting snowfall, a frost-rimmed input box, and an interactive chibi **Gemini catgirl** with a morphing rainbow companion.
+
+一套支持 **深色 / 浅色双模式自动切换** 的 Antigravity **冬日圣诞限定版** 主题插件：手绘水彩圣诞松枝、冬青红果、暖金散景灯串、三层视差飘雪、双角冰晶霜纹对话框，以及坐在积雪边上陪你写代码的 **Q 版 Gemini 猫娘 + 双子星 ⇄ Antigravity 彩虹变身小精灵**。
+
+---
+
+## ✨ Highlights / 核心特性
+
+- **🎨 Paired Christmas Watercolor Borders (WCAG AA+ Readable Center)**
+  - **Dark Mode (`#10121E`)**: Nocturnal Christmas pine boughs, red winterberries, holly leaves, frosted ornaments, and glowing bokeh fairy lights fading into a clean starry-night reading column.
+  - **Light Mode (`#F8F8F5`)**: Soft pastel holiday watercolor washes and pine garlands fading into a warm, high-contrast snowy-paper center.
+  - **3-Layer Parallax Snowfall**: Gentle multi-depth drifting snow particles across both modes (`prefers-reduced-motion` friendly).
+- **❄️ Frost-Rimmed Composer & Live Height-Tracking Snow Ledge**
+  - Delicate dendritic window-frost overlays tucked inside the top-right (`340×72`) and bottom-left `+` corner (`76×42`) of the rounded composer card.
+  - Thin hand-painted snow ledge (`~6.5px`) anchored directly to `bottom: 100%` of the composer frame—**automatically rises and falls in real time** when pasting images or typing multi-line prompts, with zero ghost lines.
+- **🐱 AI-State-Driven Chibi Gemini Catgirl & Morphing Companion**
+  - **`working` (AI Generating)**: Focuses quietly with a closed-mouth smile while alternating hands typing on her silver laptop (`1.4s` tool-gap debounce prevents flicker between multi-step tool calls).
+  - **`cheer` (Task Complete)**: Celebrates finished responses (`≥ 1.5s` generation) with a joyful two-handed cheer hop before settling down.
+  - **`idle-rest` & `idle-patrol`**: Breathes gently while resting on the snow ledge, stretches occasionally, and goes for a random snow-ledge run & jump every `22–35s` while her rainbow pet spins and morphs between the **Gemini 4-point star** and **Antigravity spirit blob**.
+- **🖐️ Air-Walled Directional Drag-Run**
+  - Grab and drag the catgirl anywhere along or above the snow ledge (up to `120px` lift, bounded by composer air walls; **double-click** to reset to center).
+  - Dragging left or right turns her in the drag direction with a lively running stride while her companion trails behind and ambient sky snow continues falling undisturbed.
+- **🦀 Optional `Obsidian Prism` Co-Existence**
+  - Automatically lifts Obsidian Prism's pixel mascots and mini-crabs (`quad-minis`) onto the snow surface beside the catgirl when both plugins are active, without modifying any Prism files.
+
+---
+
+## 🚀 Installation / 安装指南
+
+### 1. Clone into Antigravity Plugins Directory / 克隆到插件目录
+
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/pzy090502-sys/cozy-winter-neko.git "$env:USERPROFILE\.gemini\config\plugins\cozy-winter-neko"
+```
+
+**macOS / Linux:**
+```bash
+git clone https://github.com/pzy090502-sys/cozy-winter-neko.git "$HOME/.gemini/config/plugins/cozy-winter-neko"
+```
+
+Restart Antigravity (or reload plugins), open **Customizations → Plugins → Cozy Winter Neko (Christmas Edition)** (or **Settings → Appearance → Preset**), and click **Apply** on **Cozy Winter Neko (Christmas)**.
+
+---
+
+### 2. Two Modes: Zero-Config Static vs. Interactive Dynamic Rig / 两种运行模式
+
+1. **Zero-Config Static Mode（零配置静态模式 — 开箱即用）**
+   - Works out of the box with **no launch flags required**. Includes full Dark/Light Christmas borders, parallax snowfall, frost textures, and the 14-second CSS animated catgirl & morphing pet wallpaper.
+2. **Full Interactive Dynamic Mode（完全体动态交互模式 — 推荐）**
+   - Add `--remote-debugging-port=0` to your Antigravity shortcut / launcher arguments:
+     - **Windows**: Right-click your `Antigravity` shortcut → **Properties** → append ` --remote-debugging-port=0` to **Target**, then restart Antigravity.
+     - **macOS**: `open -a "Antigravity" --args --remote-debugging-port=0`
+     - **Linux**: `antigravity --remote-debugging-port=0`
+   - Once Antigravity launches with `--remote-debugging-port=0`, the built-in plugin sidecar (`sidecars/daemon/sidecar.json`) automatically upgrades the theme from static wallpaper to the live DOM rig (dynamic composer height tracking, AI working/idle state sync, and air-walled dragging).
+
+> **Tip for `Obsidian Prism` users**: In Obsidian Prism settings (or `obsidian-prism/config.json`), set `"palette": "host"` and `"composerRestyle": false` (`"composer": "off"`) so the native `22px` double-rimmed rounded holiday composer and paired winter palettes shine through while keeping Prism's pixel companions standing right on the snow strip.
+
+---
+
+## 🛠️ Sidecar CLI Commands / 守护进程调试命令
+
+Zero external npm dependencies (uses Node.js v22+ / Antigravity's bundled `agy-node` built-in `WebSocket` and `fetch`):
+
+```bash
+# Check daemon & live page rig telemetry
+node sidecars/daemon/main.mjs --status
+
+# Enable dynamic DOM rig (auto-managed by Antigravity host sidecar supervisor)
+node sidecars/daemon/main.mjs --start
+
+# Disable dynamic rig, clean up DOM nodes, and restore pure static chatColumn JSONs
+node sidecars/daemon/main.mjs --stop
+
+# Rebuild sidecars/daemon/payload.generated.mjs after editing assets/ or page-runtime.js
+node sidecars/daemon/main.mjs --rebuild
+```
+
+---
+
+## 📁 Project Structure / 目录结构
+
+```text
+cozy-winter-neko/
+├── plugin.json                         # Antigravity plugin manifest
+├── themes/
+│   ├── cozy-winter-neko-dark.json      # Paired Dark holiday palette & wallpapers
+│   └── cozy-winter-neko-light.json     # Paired Light holiday palette & wallpapers
+├── assets/
+│   ├── border-{dark,light}-{left,right}.webp
+│   ├── home-{dark,light}.webp          # Home screen Christmas watercolor wallpapers
+│   ├── chat-{dark,light}.svg           # Edge-pinned pine/berry borders + parallax snow
+│   ├── column-{dark,light}.svg         # Static fallback snow ledge + 14s CSS stage
+│   ├── chibi-{type-1,type-2,run-1,run-pass,jump,cheer}.{webp,png}
+│   ├── pet-{star-1,star-2,blob-1,blob-2}.{webp,png}
+│   ├── overlay-frost-{tr,bl}-{dark,light}.webp
+│   └── logo.svg
+└── sidecars/
+    └── daemon/
+        ├── sidecar.json                # Host-managed sidecar manifest
+        ├── main.mjs                    # Cross-platform CDP guardian & CLI
+        ├── page-runtime.js             # In-page DOM rig, drag physics & 4-state machine
+        ├── build-payload.mjs           # Asset bundler -> payload.generated.mjs
+        ├── payload.generated.mjs       # Auto-generated self-contained inline bundle
+        └── static-originals/           # Canonical static theme JSON templates
+```
+
+---
+
+## 📜 Credits & Disclaimer / 致敬与免责声明
+
+- **Original Concept & `/theme` Template / 初始创意与模板致谢**:
+  - Inspired by the winter watercolor border + animated chibi catgirl & floating pet `/theme` showcase and reusable template shared by **Eliza Huang** (Google DeepMind / Antigravity engineer, X: [@eliza_huang](https://x.com/eliza_huang)).
+  - 整套「冬日水彩边框 + 输入框顶部动画 Q 版猫娘与悬浮宠物」的初始创意与 `/theme` 复用模板源自 Google DeepMind / Antigravity 工程师 **Eliza Huang**（X：[@eliza_huang](https://x.com/eliza_huang)）。
+- **Original Character Design / 角色人设原画致谢**:
+  - Chibi character sprites are non-commercial fan illustrations based on the classic **Gemini catgirl** character design (*blue-violet long hair, cat ears, heterochromatic eyes, and four-pointed star hair ornament*) originally created by **ZipZipPipe** (Bilibili UID: [`4168597`](https://space.bilibili.com/4168597)), including derivative turnaround reference sheets based on their design.
+  - Q 版猫娘形象为非商业二创同人绘制，角色设定参考自原画创作者 **ZipZipPipe**（B 站 UID：[`4168597`](https://space.bilibili.com/4168597)）创作的经典「蓝紫长发 + 猫耳 + 异色瞳 + 四角星发饰」Gemini 猫猫娘设定（含基于该设定的二创三视图参考）。
+- **License & Non-Commercial Notice / 协议与非商业声明**:
+  - Code is released under the [MIT License](./LICENSE). This project is an unofficial, non-commercial fan-made Christmas theme for personal customization; if any original creator requests credit updates or removal of fan-art assets, please open an issue and it will be handled promptly.
+  - 代码部分基于 [MIT License](./LICENSE) 开源；角色与同人美术内容仅限非商业个人定制与交流，如原作者需要修改署名或移除相关素材，请提 Issue，会第一时间处理。
+- **Trademarks / 商标声明**: *Google*, *Gemini*, and *Antigravity* are trademarks of Google LLC. This project is not affiliated with, endorsed by, or sponsored by Google.
+- **Transparency / 本地透明性**: Dynamic composer tracking operates strictly locally via Antigravity's loopback `DevToolsActivePort` (`127.0.0.1`) with zero external network requests.
