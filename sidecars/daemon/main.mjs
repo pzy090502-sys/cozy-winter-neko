@@ -36,6 +36,22 @@ const LEGACY_BACKUP_DIR = path.join(THEMES_DIR, '_static-originals');
 const PID_FILE = path.join(STATE_DIR, 'daemon.pid');
 const LOG_FILE = path.join(STATE_DIR, 'daemon.log');
 const STATE_FILE = path.join(STATE_DIR, 'state.json');
+const CUSTOM_BG_DIR = path.join(STATE_DIR, 'custom-bg');
+const CUSTOM_BG_CONFIG = path.join(CUSTOM_BG_DIR, 'config.json');
+const BG_GIF_MAX_BYTES = 6 * 1024 * 1024;
+const BG_DEFAULTS = {
+  preset: 'christmas',
+  opacity: 1,
+  blur: 0,
+  scrim: 0.35,
+  showChristmasBackdrop: true,
+  showFullSnow: true,
+  showSnowLedge: true,
+  showFrost: true,
+  imageFile: '',
+  mime: '',
+  rev: 1,
+};
 
 // True when this process was launched by Antigravity's sidecar supervisor
 // (`Antigravity.exe --import=.../sidecar_sdk/register_loader.js main.mjs`).
@@ -55,7 +71,7 @@ const THEME_PATCH = {
 };
 const HEARTBEAT_MS = 1500;
 const DISCOVER_MS = 4000;
-const RIG_SELECTOR = '#cozy-winter-neko-top-rig, #cozy-winter-neko-inner-frost, #cozy-winter-neko-rig-css';
+const RIG_SELECTOR = '#cozy-winter-neko-top-rig, #cozy-winter-neko-inner-frost, #cozy-winter-neko-rig-css, #cozy-winter-neko-bg-layer, #cozy-winter-neko-settings-panel';
 const SIDECAR_PATH = path.join(__dirname, 'sidecar.json');
 const SIDECAR_DISABLED_PATH = path.join(__dirname, 'sidecar.json.disabled');
 // Canonical sidecar manifest — Antigravity hot-scans plugins/<plugin>/sidecars/*/sidecar.json and
@@ -340,6 +356,11 @@ class CdpClient {
     this.lastInjectAt = 0;
     this.lastResult = null;
     this.lastError = null;
+    this.onEvent = null;
+    this.bgRevSent = -1;
+    this.bgImageKeySent = '';
+    this.bgSyncChain = Promise.resolve();
+    this.bgBindingReady = false;
   }
   connect() {
     return new Promise((resolve, reject) => {
@@ -385,6 +406,12 @@ class CdpClient {
         try {
           msg = JSON.parse(typeof ev.data === 'string' ? ev.data : Buffer.from(ev.data).toString('utf8'));
         } catch (e) {
+          return;
+        }
+        if (msg && msg.method) {
+          if (this.onEvent) {
+            try { this.onEvent(msg.method, msg.params || {}); } catch (e) {}
+          }
           return;
         }
         if (msg && msg.id && this.pending.has(msg.id)) {
@@ -458,7 +485,71 @@ async function withPages(fn) {
 const DESTROY_EXPR =
   "(() => { try { if (window.__cozyWinterNekoRig && typeof window.__cozyWinterNekoRig.destroy === 'function') window.__cozyWinterNekoRig.destroy(); } catch (e) {}" +
   " try { document.querySelectorAll('" + RIG_SELECTOR + "').forEach((e) => e.remove()); } catch (e) {}" +
-  " return { leftoverNodes: document.querySelectorAll('" + RIG_SELECTOR + "').length, hasGlobal: !!window.__cozyWinterNekoRig }; })()";
+  " try { for (const a of [...document.documentElement.attributes]) { if (/^data-cwn-/.test(a.name)) document.documentElement.removeAttribute(a.name); } } catch (e) {}" +
+  " try { document.querySelectorAll('[data-cwn-pos-fix]').forEach((e) => { e.style.position = ''; e.removeAttribute('data-cwn-pos-fix'); }); } catch (e) {}" +
+  " try { delete window.__cwnBgOutbox; delete window.__cwnBgBindingReady; } catch (e) {}" +
+  " return { leftoverNodes: document.querySelectorAll('" + RIG_SELECTOR + "').length, hasGlobal: !!window.__cozyWinterNekoRig, leftoverAttrs: [...document.documentElement.attributes].filter((a) => /^data-cwn-/.test(a.name)).map((a) => a.name) }; })()";
+
+// ---------------------------------------------------------------- custom background persistence (.rig/custom-bg)
+function clampNum(v, lo, hi, def) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return def;
+  return Math.max(lo, Math.min(hi, n));
+}
+const round2 = (n) => Math.round(n * 100) / 100;
+
+function sanitizeBgConfig(raw, prev) {
+  const out = Object.assign({}, BG_DEFAULTS, prev || {});
+  if (raw && typeof raw === 'object') {
+    if (['christmas', 'minimal', 'custom'].includes(raw.preset)) out.preset = raw.preset;
+    if (raw.opacity !== undefined) out.opacity = round2(clampNum(raw.opacity, 0, 1, out.opacity));
+    if (raw.blur !== undefined) out.blur = round2(clampNum(raw.blur, 0, 16, out.blur));
+    if (raw.scrim !== undefined) out.scrim = round2(clampNum(raw.scrim, 0, 0.85, out.scrim));
+    for (const k of ['showChristmasBackdrop', 'showFullSnow', 'showSnowLedge', 'showFrost']) {
+      if (typeof raw[k] === 'boolean') out[k] = raw[k];
+    }
+    if (typeof raw.imageFile === 'string') out.imageFile = raw.imageFile;
+  }
+  return out;
+}
+
+function readBgConfig() {
+  let raw = null;
+  try { raw = JSON.parse(fs.readFileSync(CUSTOM_BG_CONFIG, 'utf8')); } catch (e) {}
+  const c = sanitizeBgConfig(raw, null);
+  c.rev = raw ? Math.max(1, Math.floor(Number(raw.rev) || 1)) : 1;
+  c.imageFile = typeof c.imageFile === 'string' && /^wallpaper\.(webp|gif)$/.test(c.imageFile) ? c.imageFile : '';
+  if (c.imageFile && !fs.existsSync(path.join(CUSTOM_BG_DIR, c.imageFile))) c.imageFile = '';
+  c.mime = c.imageFile ? (c.imageFile.endsWith('.gif') ? 'image/gif' : 'image/webp') : '';
+  return c;
+}
+
+function writeBgConfig(cfg) {
+  fs.mkdirSync(CUSTOM_BG_DIR, { recursive: true });
+  const tmp = path.join(CUSTOM_BG_DIR, `config.json.tmp-${process.pid}`);
+  fs.writeFileSync(tmp, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
+  try {
+    fs.renameSync(tmp, CUSTOM_BG_CONFIG);
+  } catch (e) {
+    try { fs.copyFileSync(tmp, CUSTOM_BG_CONFIG); fs.unlinkSync(tmp); } catch (e2) {}
+  }
+}
+
+function bgFileKey(cfg) {
+  if (!cfg || !cfg.imageFile) return '';
+  try {
+    const p = path.join(CUSTOM_BG_DIR, cfg.imageFile);
+    const st = fs.statSync(p);
+    return `${cfg.imageFile}:${st.size}:${Math.floor(st.mtimeMs)}`;
+  } catch (e) {
+    return '';
+  }
+}
+
+function bgSummary() {
+  const c = readBgConfig();
+  return { rev: c.rev, preset: c.preset, opacity: c.opacity, blur: c.blur, scrim: c.scrim, showChristmasBackdrop: c.showChristmasBackdrop, showFullSnow: c.showFullSnow, showSnowLedge: c.showSnowLedge, showFrost: c.showFrost, imageFile: c.imageFile, mime: c.mime };
+}
 
 // ---------------------------------------------------------------- daemon main loop
 async function runDaemon() {
@@ -480,9 +571,165 @@ async function runDaemon() {
   let stopping = false;
   let lastDiscover = 0;
 
+  // ---- custom background sync: uplink (page -> daemon) via Runtime.addBinding + outbox fallback,
+  //      downlink (daemon -> page) pushes config/image only when rev / image key changes.
+  let bgQueue = Promise.resolve();
+  function enqueueBg(name, payload, source, via) {
+    bgQueue = bgQueue.then(() => applyBgMessage(name, payload, source, via)).catch((e) => log('bg queue error: ' + ((e && e.message) || e)));
+    return bgQueue;
+  }
+
+  async function applyBgMessage(name, payload, source, via) {
+    try {
+      if (name === '__cwnSaveBgConfig') {
+        const patch = JSON.parse(payload || '{}');
+        const cur = readBgConfig();
+        const next = sanitizeBgConfig(patch, cur);
+        next.imageFile = cur.imageFile;
+        next.mime = cur.mime;
+        next.rev = Math.max(1, Math.floor(Number(cur.rev) || 1)) + 1;
+        writeBgConfig(next);
+        log(`bg: config saved via ${via} rev=${next.rev} preset=${next.preset} opacity=${next.opacity} blur=${next.blur} scrim=${next.scrim} fx=${next.showChristmasBackdrop ? 1 : 0}${next.showSnowLedge ? 1 : 0}${next.showFrost ? 1 : 0} fullSnow=${next.showFullSnow ? 1 : 0}`);
+        await broadcastBg('config', source, next);
+      } else if (name === '__cwnSaveBgImage') {
+        const obj = JSON.parse(payload || '{}');
+        const dataUrl = String(obj.dataUrl || '');
+        const m = /^data:image\/(webp|gif);base64,([\s\S]+)$/.exec(dataUrl);
+        if (!m) throw new Error('bad dataUrl');
+        const ext = m[1] === 'gif' ? 'gif' : 'webp';
+        const buf = Buffer.from(m[2].replace(/\s+/g, ''), 'base64');
+        if (!buf.length) throw new Error('empty image data');
+        if (ext === 'gif' && buf.length > BG_GIF_MAX_BYTES) throw new Error(`gif over 6MB (${buf.length} bytes)`);
+        if (buf.length > 32 * 1024 * 1024) throw new Error(`image too large (${buf.length} bytes)`);
+        fs.mkdirSync(CUSTOM_BG_DIR, { recursive: true });
+        // atomic upload: validate first, write the new file to a temp path, then swap image + merged
+        // config in one rev+1 transition (no intermediate rev with the previous preset).
+        const cur = readBgConfig();
+        const patch = obj.config && typeof obj.config === 'object' ? obj.config : {};
+        const next = sanitizeBgConfig(patch, cur);
+        next.imageFile = `wallpaper.${ext}`;
+        next.mime = ext === 'gif' ? 'image/gif' : 'image/webp';
+        next.rev = Math.max(1, Math.floor(Number(cur.rev) || 1)) + 1;
+        const file = next.imageFile;
+        const tmp = path.join(CUSTOM_BG_DIR, `${file}.tmp-${process.pid}`);
+        fs.writeFileSync(tmp, buf);
+        for (const old of ['wallpaper.webp', 'wallpaper.gif']) {
+          if (old !== file) { try { fs.unlinkSync(path.join(CUSTOM_BG_DIR, old)); } catch (e) {} }
+        }
+        try { fs.renameSync(tmp, path.join(CUSTOM_BG_DIR, file)); } catch (e) { fs.copyFileSync(tmp, path.join(CUSTOM_BG_DIR, file)); try { fs.unlinkSync(tmp); } catch (e2) {} }
+        writeBgConfig(next);
+        log(`bg: image+config saved via ${via} rev=${next.rev} file=${file} bytes=${buf.length} dims=${obj.width || '?'}x${obj.height || '?'} orig=${obj.origBytes || '?'} name=${String(obj.origName || '').slice(0, 60)} preset=${next.preset} opacity=${next.opacity} blur=${next.blur} scrim=${next.scrim} fx=${next.showChristmasBackdrop ? 1 : 0}${next.showSnowLedge ? 1 : 0}${next.showFrost ? 1 : 0} fullSnow=${next.showFullSnow ? 1 : 0} configIncluded=${Object.keys(patch).length > 0 ? 1 : 0}`);
+        await broadcastBg('image', source, next);
+      } else if (name === '__cwnResetBg') {
+        const cur = readBgConfig();
+        for (const old of ['wallpaper.webp', 'wallpaper.gif']) { try { fs.unlinkSync(path.join(CUSTOM_BG_DIR, old)); } catch (e) {} }
+        const next = Object.assign({}, BG_DEFAULTS, { rev: Math.max(1, Math.floor(Number(cur.rev) || 1)) + 1 });
+        writeBgConfig(next);
+        log(`bg: reset via ${via} rev=${next.rev}`);
+        await broadcastBg('reset', source, next);
+      } else {
+        log(`bg: unknown binding "${name}" via ${via}`);
+      }
+    } catch (e) {
+      log(`bg: ${name} via ${via} failed: ${(e && e.message) || e}`);
+    }
+  }
+
+  async function pushBgState(c) {
+    if (c.closed) return;
+    const cfg = readBgConfig();
+    const imgKey = bgFileKey(cfg);
+    if (c.bgRevSent === cfg.rev && c.bgImageKeySent === imgKey) return;
+    let state = null;
+    try {
+      state = { config: cfg, image: null, clearImage: !cfg.imageFile };
+      if (cfg.imageFile && c.bgImageKeySent !== imgKey) {
+        const buf = fs.readFileSync(path.join(CUSTOM_BG_DIR, cfg.imageFile));
+        state.image = { file: cfg.imageFile, mime: cfg.mime, bytes: buf.length, dataUrl: `data:${cfg.mime || 'image/webp'};base64,${buf.toString('base64')}` };
+      }
+    } catch (e) {
+      c.lastError = 'bg state read: ' + ((e && e.message) || e);
+      return;
+    }
+    const expr = "(function(){try{var r=window.__cozyWinterNekoRig;if(r&&typeof r.applyDaemonBgState==='function'){return r.applyDaemonBgState(" + JSON.stringify(JSON.stringify(state)) + ");}return 'no-rig';}catch(e){return 'err:'+((e&&e.message)||e);}})()";
+    try {
+      const res = await c.evaluate(expr, 30000);
+      if (res === 'ok' || res === 'ignored:local-saving') {
+        c.bgRevSent = cfg.rev;
+        if (state.image) c.bgImageKeySent = imgKey;
+        if (!cfg.imageFile) c.bgImageKeySent = '';
+        if (res === 'ok') {
+          log(`bg: pushed rev=${cfg.rev} preset=${cfg.preset} opacity=${cfg.opacity} blur=${cfg.blur} scrim=${cfg.scrim} image=${state.image ? cfg.imageFile + '(' + state.image.bytes + 'B)' : (cfg.imageFile ? 'keep' : 'none')} -> "${c.meta.title || ''}"`);
+        } else {
+          log(`bg: push deferred by page (${res}) rev=${cfg.rev} -> "${c.meta.title || ''}"`);
+        }
+      } else {
+        c.lastError = 'bg push: ' + String(res).slice(0, 80);
+      }
+    } catch (e) {
+      c.lastError = 'bg push: ' + ((e && e.message) || e);
+    }
+  }
+
+  async function broadcastBg(reason, sourceClient, cfgAfter) {
+    // Update the initiating page's bookkeeping so the daemon never echoes config/image back to it
+    // (upload in particular must not bounce the previous preset/image back onto the source page).
+    // Only a tiny rev ack is sent back so the panel's "rev N" readout stays current without touching
+    // the local sliders/image.
+    if (sourceClient && cfgAfter) {
+      sourceClient.bgRevSent = cfgAfter.rev;
+      sourceClient.bgImageKeySent = bgFileKey(cfgAfter);
+      let revAck = 'skipped';
+      if (!sourceClient.closed) {
+        const expr = `(function(){try{var r=window.__cozyWinterNekoRig;return r&&typeof r.applyBgRevAck==='function'?r.applyBgRevAck(${Math.floor(Number(cfgAfter.rev) || 0)}):'no-rig';}catch(e){return 'err:'+((e&&e.message)||e);}})()`;
+        try { revAck = await sourceClient.evaluate(expr, 4000); } catch (e) { revAck = 'err'; }
+      }
+      log(`bg: source "${sourceClient.meta.title || ''}" marked in sync rev=${cfgAfter.rev} reason=${reason} echo=0 revAck=${revAck}`);
+    }
+    const chains = [];
+    for (const c of clients.values()) {
+      if (sourceClient && c === sourceClient) continue;
+      c.bgSyncChain = c.bgSyncChain.then(() => pushBgState(c)).catch((e) => log('bg sync err: ' + ((e && e.message) || e)));
+      chains.push(c.bgSyncChain);
+    }
+    return Promise.all(chains);
+  }
+
+  async function setupBgBindings(c) {
+    c.onEvent = (method, params) => {
+      if (method === 'Runtime.bindingCalled') {
+        const name = params.name || '';
+        if (name.startsWith('__cwn')) enqueueBg(name, params.payload, c, 'binding');
+      }
+    };
+    try {
+      await c.send('Runtime.enable', {}, 6000);
+      for (const name of ['__cwnSaveBgConfig', '__cwnSaveBgImage', '__cwnResetBg']) await c.send('Runtime.addBinding', { name }, 6000);
+      c.bgBindingReady = true;
+      try { await c.evaluate("(() => { window.__cwnBgBindingReady = true; return 'ok'; })()", 4000); } catch (e) {}
+      log(`bg: Runtime.addBinding ready -> "${(c.meta && c.meta.title) || ''}"`);
+    } catch (e) {
+      c.bgBindingReady = false;
+      try { await c.evaluate("(() => { window.__cwnBgBindingReady = false; return 'ok'; })()", 4000); } catch (e2) {}
+      log(`bg: Runtime.addBinding failed (${(e && e.message) || e}) -> heartbeat outbox fallback`);
+    }
+  }
+
+  async function drainBgOutbox(c) {
+    try {
+      const raw = await c.evaluate("(() => { try { const q = window.__cwnBgOutbox; if (Array.isArray(q) && q.length) { window.__cwnBgOutbox = []; return JSON.stringify(q); } } catch (e) {} return ''; })()", 5000);
+      if (raw && typeof raw === 'string' && raw.length > 2) {
+        let arr = [];
+        try { arr = JSON.parse(raw); } catch (e) {}
+        for (const it of arr) { if (it && typeof it.name === 'string' && it.name.startsWith('__cwn')) await enqueueBg(it.name, it.payload, c, 'outbox'); }
+      }
+    } catch (e) {}
+  }
+
   const snapshot = () => ({
     port,
-    targets: [...clients.values()].map((c) => ({ title: c.meta.title || '', url: c.meta.url || '', connectedAt: c.connectedAt, lastInjectAt: c.lastInjectAt, injectCount: c.injectCount, lastResult: c.lastResult, lastError: c.lastError })),
+    targets: [...clients.values()].map((c) => ({ title: c.meta.title || '', url: c.meta.url || '', connectedAt: c.connectedAt, lastInjectAt: c.lastInjectAt, injectCount: c.injectCount, lastResult: c.lastResult, lastError: c.lastError, bgBindingReady: c.bgBindingReady, bgRevSent: c.bgRevSent })),
+    customBg: bgSummary(),
   });
   writeState(snapshot());
 
@@ -508,6 +755,13 @@ async function runDaemon() {
     log('unhandledRejection ' + ((e && e.stack) || e));
   });
 
+  async function markBindingFlag(c) {
+    if (!c.bgBindingReady) return;
+    try {
+      await c.evaluate("(() => { window.__cwnBgBindingReady = true; return 'ok'; })()", 4000);
+    } catch (e) {}
+  }
+
   async function checkAndInject(c) {
     if (c.closed) return;
     let v;
@@ -522,20 +776,30 @@ async function runDaemon() {
     }
     if (v !== 'present') {
       applyActiveThemePatch(false);
+      c.bgRevSent = -1;
+      c.bgImageKeySent = '';
       const res = await c.evaluate(PAYLOAD_EXPR, 25000);
+      // replacing an older runtime calls prev.destroy(), which clears __cwnBgBindingReady — re-assert the
+      // flag so the freshly installed runtime can use the CDP bindings immediately (binding-first transport)
+      if (c.bgBindingReady) await markBindingFlag(c);
       c.injectCount += 1;
       c.lastInjectAt = Date.now();
       c.lastResult = String(res).slice(0, 160);
       c.lastError = null;
       log(`injected -> "${c.meta.title || ''}" result=${c.lastResult} (n=${c.injectCount})`);
+      c.bgSyncChain = c.bgSyncChain.then(() => pushBgState(c)).catch((e) => log('bg sync err: ' + ((e && e.message) || e)));
+      await c.bgSyncChain;
     } else if (c.lastResult === null) {
       applyActiveThemePatch(false);
       // the page already carries this exact payload version (e.g. we took over from a previous daemon
       // of the same build) — adopt it instead of leaving lastInjectAt/injectCount at 0
+      if (c.bgBindingReady) await markBindingFlag(c);
       c.lastInjectAt = Date.now();
       c.lastResult = 'present';
       c.lastError = null;
       log(`attached existing rig -> "${c.meta.title || ''}" status=present payload=${PAYLOAD_VERSION}`);
+      c.bgSyncChain = c.bgSyncChain.then(() => pushBgState(c)).catch((e) => log('bg sync err: ' + ((e && e.message) || e)));
+      await c.bgSyncChain;
     }
   }
 
@@ -568,11 +832,13 @@ async function runDaemon() {
       const c = new CdpClient(url, t);
       try {
         await c.connect();
+        await setupBgBindings(c);
         clients.set(url, c);
         log(`attached page "${t.title || ''}" ${t.url}`);
         await checkAndInject(c);
       } catch (e) {
         c.close();
+        clients.delete(url);
         log(`attach failed "${t.title || ''}": ${String(e.message || e)}`);
       }
     }
@@ -594,6 +860,9 @@ async function runDaemon() {
       }
       try {
         await checkAndInject(c);
+        await drainBgOutbox(c);
+        c.bgSyncChain = c.bgSyncChain.then(() => pushBgState(c)).catch((e) => log('bg sync err: ' + ((e && e.message) || e)));
+        await c.bgSyncChain;
       } catch (e) {
         c.lastError = String(e.message || e);
       }

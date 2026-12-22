@@ -96,6 +96,20 @@ function buildMode(mode) {
   return { snowSvg, stageSvg, localSnowSvg };
 }
 
+// v1.1.1: extract ONLY the full-screen drifting-snow vector block from assets/chat-{dark,light}.svg
+// (the nested <svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"> layer), excluding the
+// trailing <g mask="url(#edgeSafeMask)"> pine-needle artwork. Reuse the chat SVG's own <style>
+// keyframes (identical in dark/light) through scopeCss(), and prefix the snow classes in markup.
+function buildFullSnow(mode) {
+  const svg = fs.readFileSync(path.join(ASSETS, `chat-${mode}.svg`), 'utf8');
+  const blockMatch = svg.match(/<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">[\s\S]*?<\/svg>/);
+  if (!blockMatch) throw new Error(`[${mode}] full-screen snow block not found in chat-${mode}.svg`);
+  const block = blockMatch[0];
+  if (block.includes('<image') || block.includes('edgeSafeMask')) throw new Error(`[${mode}] full-screen snow block unexpectedly contains pine/gradient artwork`);
+  if (!/class="[^"]*fall-1/.test(block) || !/<circle\b/.test(block)) throw new Error(`[${mode}] full-screen snow block has no animated snow dots`);
+  return prefixMarkupClasses(block);
+}
+
 const darkSvgText = fs.readFileSync(path.join(ASSETS, 'column-dark.svg'), 'utf8');
 const lightSvgText = fs.readFileSync(path.join(ASSETS, 'column-light.svg'), 'utf8');
 const styleMatch = darkSvgText.match(/<style>([\s\S]*?)<\/style>/);
@@ -104,6 +118,17 @@ const styleLight = lightSvgText.match(/<style>([\s\S]*?)<\/style>/);
 if (!styleLight || styleLight[1] !== styleMatch[1]) throw new Error('column-light.svg animation CSS diverged from dark');
 const animCss = scopeCss(styleMatch[1]);
 
+// Full-screen snow uses the chat SVG <style> (same keyframes in both themes). It must stay separate
+// from animCss because class names (.fall-1/.sway-*/.star-twinkle) live inside Layer C's isolated
+// .cwn-full-snow wrappers.
+const chatDarkText = fs.readFileSync(path.join(ASSETS, 'chat-dark.svg'), 'utf8');
+const chatLightText = fs.readFileSync(path.join(ASSETS, 'chat-light.svg'), 'utf8');
+const snowStyleDark = chatDarkText.match(/<style>([\s\S]*?)<\/style>/);
+const snowStyleLight = chatLightText.match(/<style>([\s\S]*?)<\/style>/);
+if (!snowStyleDark || !snowStyleLight) throw new Error('full-screen snow <style> block not found in chat SVG assets');
+if (snowStyleDark[1] !== snowStyleLight[1]) throw new Error('chat-light.svg snow CSS diverged from chat-dark.svg');
+const fullSnowCss = scopeCss(snowStyleDark[1]);
+
 const config = {
   version: '',
   // Pixel contract (calibrated against the static column svg on the 22px outer frame composer):
@@ -111,6 +136,13 @@ const config = {
   // stageAnchorLift: stage anchor sits 3px above the snow bottom line (feet baseline lands on the snow)
   snowBottomLift: 6,
   stageAnchorLift: 9,
+  // v1.1.0: when the snow ledge / local snow is switched off, the stage anchor drops to sit right on
+  // the composer outer frame top edge (calibrated ~3.5px above the rig baseline at bottom:100%).
+  snowOffStageAnchorLift: 3.5,
+  // v1.1.0 custom background limits (page runtime compresses static uploads; daemon enforces GIF cap).
+  bgMaxEdge: 2560,
+  bgWebpQuality: 0.85,
+  bgMaxGifBytes: 6 * 1024 * 1024,
   // Prism pixel mascots (inside .surface-composer-card, stage bottom = card top + 9px) are lifted
   // onto the snow surface while the rig is active; mini-crab pile gets its own bottom tweak.
   mascotStageLift: 20,
@@ -118,8 +150,9 @@ const config = {
   // Catgirl drag air-wall: max px she can be lifted above the snow baseline (via the drag handle).
   dragMaxLift: 120,
   animCss,
-  dark: buildMode('dark'),
-  light: buildMode('light'),
+  fullSnowCss,
+  dark: Object.assign(buildMode('dark'), { fullSnowSvg: buildFullSnow('dark') }),
+  light: Object.assign(buildMode('light'), { fullSnowSvg: buildFullSnow('light') }),
   frost: {
     trDark: dataUri('overlay-frost-tr-dark.webp'),
     trLight: dataUri('overlay-frost-tr-light.webp'),
@@ -143,6 +176,7 @@ const out =
   `export const PAYLOAD_EXPR = ${JSON.stringify(script)};\n`;
 fs.writeFileSync(path.join(__dirname, 'payload.generated.mjs'), out, 'utf8');
 console.log(
-  `[build-payload] ok version=${config.version} scriptBytes=${script.length} cssBytes=${animCss.length} ` +
+  `[build-payload] ok version=${config.version} scriptBytes=${script.length} cssBytes=${animCss.length} fullSnowCssBytes=${fullSnowCss.length} ` +
+    `darkFullSnow=${config.dark.fullSnowSvg.length} lightFullSnow=${config.light.fullSnowSvg.length} ` +
     `darkStage=${config.dark.stageSvg.length} lightStage=${config.light.stageSvg.length}`
 );

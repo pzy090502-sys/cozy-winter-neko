@@ -5,13 +5,16 @@
 [![Mode: Dark & Light](https://img.shields.io/badge/Mode-Dark%20%26%20Light-C49EFF?style=flat-square)](#preview--效果预览)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-F5C07A?style=flat-square)](#sidecar-cli-commands--守护进程调试命令)
 
-A paired **Dark & Light** winter holiday UI theme plugin for **Google Antigravity**, featuring hand-painted watercolor Christmas pine boughs, red holly berries, warm golden fairy lights, three-layer parallax drifting snowfall, a frost-rimmed input box, and an interactive chibi **Gemini catgirl** with a morphing rainbow companion.
+A paired **Dark & Light** interactive UI theme plugin for **Google Antigravity** — featuring hand-painted watercolor Christmas pine boughs, red holly berries, warm golden fairy lights, **custom local wallpapers (`PNG / JPG / WebP / GIF`)**, decoupled **three-layer full-screen parallax snowfall**, a frost-rimmed height-tracking composer, and an interactive chibi **Gemini catgirl** with a morphing rainbow companion.
 
-一套支持 **深色 / 浅色双模式自动切换** 的 Antigravity **冬日圣诞限定版** 主题插件：手绘水彩圣诞松枝、冬青红果、暖金散景灯串、三层视差飘雪、双角冰晶霜纹对话框，以及坐在积雪边上陪你写代码的 **Q 版 Gemini 猫娘 + 双子星 ⇄ Antigravity 彩虹变身小精灵**。
+一套支持 **深色 / 浅色双模式自动切换** 的 Antigravity **冬日圣诞限定 & 自定义壁纸** 动态主题插件：内置手绘水彩圣诞松枝、冬青红果、暖金散景灯串、**本地任意壁纸上传（PNG / JPG / WebP / GIF）**、**独立解耦的全屏三层视差飘雪**、双角冰晶霜纹与实时跟随输入框高度的雪地，以及陪你写代码的 **Q 版 Gemini 猫娘 + 双子星 ⇄ Antigravity 彩虹变身小精灵**。
 
 ---
 
 ## 🖼️ Preview / 效果预览
+
+### 🖼️ Custom Wallpaper, Decoupled Full-Screen Snow & Settings Panel (`v1.1.0`) / 自定义壁纸、独立全屏飘雪与设置面板
+![Cozy Winter Neko v1.1.0 Custom Wallpaper & Settings Panel](./docs/preview-custom-bg.png)
 
 ### 🌙 Dark Mode — Christmas Night (`#10121E`) · Working State & Gemini Star
 ![Cozy Winter Neko Dark Mode Preview](./docs/preview-dark.png)
@@ -29,6 +32,13 @@ A paired **Dark & Light** winter holiday UI theme plugin for **Google Antigravit
 
 ## ✨ Highlights / 核心特性
 
+- **🖼️ Custom Wallpapers, Reading Scrim & 4 Independent Winter Toggles (`v1.1.0`) / 自定义壁纸与 4 项冬季特效独立开关**
+  - **Zero-Clutter Entry**: Hover the catgirl to reveal the subtle **⚙ gear icon** (or **right-click** her) to open the adaptive Dark/Light frosted-glass settings panel (`Esc` or click outside to close).
+  - **3 Ambience Presets**: Switch effortlessly between **`🎄 圣诞冬景`** (Full Christmas), **`🌌 纯净百搭`** (Clean Minimal + Catgirl), and **`🖼️ 自定义背景`** (Custom Wallpaper).
+  - **Local Image Upload & Drag-and-Drop**: Supports `PNG / JPG / WebP` (auto-compressed in-browser to `≤ 2560px` WebP) and animated `GIF` (`≤ 6 MB`). Saved atomically on disk by the local sidecar in `.rig/custom-bg/` so your custom background survives Antigravity restarts across random loopback ports.
+  - **Live Tuning Sliders**: Real-time **Opacity (`0–100%`)**, **Blur (`0–16px`)**, and auto-matched **Reading Scrim (`0–85%`, `#10121E` Dark / `#F8F8F5` Light)** keep chat text sharp over any bright or detailed artwork.
+  - **4 Independent Effect Toggles**: Toggle **`🎄 圣诞松枝边框`** (Christmas pine backdrop), **`🌨️ 全屏三层视差飘雪`** (decoupled full-screen 3-layer parallax snow over any custom wallpaper, auto-yielding when Christmas backdrop is on to avoid double snow), **`❄️ 跟随输入框的雪地`** (live height-tracking snow ledge — when off, the catgirl & Prism mascots seat cleanly onto the composer rim), and **`💎 输入框双角冰晶霜花`** (twin-corner frost), plus one-click reset to default.
+  - 鼠标悬停猫娘右上角点击低调齿轮（或**右键猫娘**）即可呼出深/浅双色自适应设置面板：支持点击/拖拽上传本地壁纸（自动压缩为 `≤2560px` WebP，GIF 保留动效）、实时调节透明度/模糊度/阅读遮罩，并独立开关**圣诞松枝边框 / 全屏三层视差飘雪 / 跟随输入框的雪地 / 双角冰晶霜花**，重启 Antigravity 换端口依然自动恢复，一键恢复原版圣诞。
 - **🎨 Paired Christmas Watercolor Borders (WCAG AA+ Readable Center)**
   - **Dark Mode (`#10121E`)**: Nocturnal Christmas pine boughs, red winterberries, holly leaves, frosted ornaments, and glowing bokeh fairy lights fading into a clean starry-night reading column.
   - **Light Mode (`#F8F8F5`)**: Soft pastel holiday watercolor washes and pine garlands fading into a warm, high-contrast snowy-paper center.
@@ -53,7 +63,7 @@ A paired **Dark & Light** winter holiday UI theme plugin for **Google Antigravit
 
 ### Option A: Download ZIP from Releases（免 Git 压缩包安装 — 新手推荐）
 
-1. Download **`cozy-winter-neko-v1.0.0.zip`** from the [Latest Release](https://github.com/pzy090502-sys/cozy-winter-neko/releases/latest).
+1. Download **`cozy-winter-neko-v1.1.0.zip`** from the [Latest Release](https://github.com/pzy090502-sys/cozy-winter-neko/releases/latest).
 2. Extract the archive so `plugin.json` sits directly inside the `cozy-winter-neko` plugin folder:
    - **Windows**: `%USERPROFILE%\.gemini\config\plugins\cozy-winter-neko\`
    - **macOS / Linux**: `~/.gemini/config/plugins/cozy-winter-neko/`
@@ -84,7 +94,7 @@ Restart Antigravity (or reload plugins), open **Customizations → Plugins → C
      - **Windows**: Right-click your `Antigravity` shortcut → **Properties** → append ` --remote-debugging-port=0` to **Target**, then restart Antigravity.
      - **macOS**: `open -a "Antigravity" --args --remote-debugging-port=0`
      - **Linux**: `antigravity --remote-debugging-port=0`
-   - Once Antigravity launches with `--remote-debugging-port=0`, the built-in plugin sidecar (`sidecars/daemon/sidecar.json`) automatically upgrades the theme from static wallpaper to the live DOM rig (dynamic composer height tracking, AI working/idle state sync, and air-walled dragging).
+   - Once Antigravity launches with `--remote-debugging-port=0`, the built-in plugin sidecar (`sidecars/daemon/sidecar.json`) automatically upgrades the theme from static wallpaper to the live DOM rig (dynamic composer height tracking, AI working/idle state sync, air-walled dragging, and the `v1.1.0` custom background + 4-toggle settings panel persisted in `.rig/custom-bg/`).
 
 > **Tip for `Obsidian Prism` users**: In Obsidian Prism settings (or `obsidian-prism/config.json`), set `"palette": "host"` and `"composerRestyle": false` (`"composer": "off"`) so the native `22px` double-rimmed rounded holiday composer and paired winter palettes shine through while keeping Prism's pixel companions standing right on the snow strip.
 
@@ -115,7 +125,7 @@ node sidecars/daemon/main.mjs --rebuild
 ```text
 cozy-winter-neko/
 ├── plugin.json                         # Antigravity plugin manifest
-├── docs/                               # README preview screenshots (Dark / Light / Interactions / Home)
+├── docs/                               # README preview screenshots (Custom BG / Dark / Light / Interactions / Home)
 ├── themes/
 │   ├── cozy-winter-neko-dark.json      # Paired Dark holiday palette & wallpapers
 │   └── cozy-winter-neko-light.json     # Paired Light holiday palette & wallpapers
@@ -132,7 +142,7 @@ cozy-winter-neko/
     └── daemon/
         ├── sidecar.json                # Host-managed sidecar manifest
         ├── main.mjs                    # Cross-platform CDP guardian & CLI
-        ├── page-runtime.js             # In-page DOM rig, drag physics & 4-state machine
+        ├── page-runtime.js             # In-page DOM rig, custom bg Layer C, settings panel & 4-state machine
         ├── build-payload.mjs           # Asset bundler -> payload.generated.mjs
         ├── payload.generated.mjs       # Auto-generated self-contained inline bundle
         └── static-originals/           # Canonical static theme JSON templates
