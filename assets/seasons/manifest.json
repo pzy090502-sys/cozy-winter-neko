@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "seasons": [
+    {
+      "id": "winter-christmas",
+      "season": "winter",
+      "label": "🎄 圣诞松枝",
+      "labelEn": "Christmas Snow",
+      "particleLabel": "全屏三层视差飘雪",
+      "hasThickLedge": true,
+      "isRising": false,
+      "accentDark": "#83A4F6",
+      "accentLight": "#3B52B8",
+      "builtinLegacy": true
+    },
+    {
+      "id": "spring-sakura",
+      "season": "spring",
+      "label": "🌸 樱花瓣",
+      "labelEn": "Sakura Petals",
+      "particleLabel": "全屏樱花瓣飘落",
+      "hasThickLedge": false,
+      "isRising": false,
+      "accentDark": "#FF9EC4",
+      "accentLight": "#D94C82"
+    },
+    {
+      "id": "spring-peach",
+      "season": "spring",
+      "label": "🌺 水彩桃花",
+      "labelEn": "Peach Blossom",
+      "particleLabel": "全屏桃花瓣飘落",
+      "hasThickLedge": false,
+      "isRising": false,
+      "accentDark": "#FF86A4",
+      "accentLight": "#D6456C"
+    },
+    {
+      "id": "summer-hydrangea",
+      "season": "summer",
+      "label": "💜 绣球流萤",
+      "labelEn": "Hydrangea & Fireflies",
+      "particleLabel": "全屏流萤与绣球微光",
+      "hasThickLedge": false,
+      "isRising": true,
+      "accentDark": "#9EB6FF",
+      "accentLight": "#5C74D6"
+    },
+    {
+      "id": "summer-lotus",
+      "season": "summer",
+      "label": "🪷 清荷露珠",
+      "labelEn": "Lotus & Fireflies",
+      "particleLabel": "全屏荷塘流萤与花瓣",
+      "hasThickLedge": false,
+      "isRising": true,
+      "accentDark": "#74D8BA",
+      "accentLight": "#2E967A"
+    },
+    {
+      "id": "autumn-maple",
+      "season": "autumn",
+      "label": "🍁 炽红枫叶",
+      "labelEn": "Crimson Maple",
+      "particleLabel": "全屏红枫落叶飘舞",
+      "hasThickLedge": false,
+      "isRising": false,
+      "accentDark": "#F27D52",
+      "accentLight": "#C94A29"
+    },
+    {
+      "id": "autumn-osmanthus",
+      "season": "autumn",
+      "label": "🌼 秋月金桂",
+      "labelEn": "Golden Osmanthus",
+      "particleLabel": "全屏秋月桂花雨",
+      "hasThickLedge": false,
+      "isRising": false,
+      "accentDark": "#F5C45E",
+      "accentLight": "#C48414"
+    },
+    {
+      "id": "winter-plum",
+      "season": "winter",
+      "label": "💮 寒梅冰纹",
+      "labelEn": "Winter Plum & Frost",
+      "particleLabel": "全屏飞雪与红梅花瓣",
+      "hasThickLedge": true,
+      "isRising": false,
+      "accentDark": "#FF7C9C",
+      "accentLight": "#C9385C"
+    }
+  ]
+}

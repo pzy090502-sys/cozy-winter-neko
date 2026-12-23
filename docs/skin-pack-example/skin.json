@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "example-twilight-sakura",
+  "name": "Twilight Sakura (Example Skin)",
+  "season": "spring",
+  "author": "Cozy Neko Community",
+  "description": "Minimal 5-slot external skin pack template. Copy this folder into .rig/skins/<your-id>/ and reload.",
+  "slots": {
+    "backdrop": {
+      "mode": "none",
+      "dark": "",
+      "light": "",
+      "opacity": 1,
+      "blur": 0,
+      "scrim": 0.25
+    },
+    "composer": {
+      "cornerTrDark": "",
+      "cornerTrLight": "",
+      "cornerBlDark": "",
+      "cornerBlLight": "",
+      "rimSvgDark": "",
+      "rimSvgLight": "",
+      "hasThickLedge": false,
+      "radius": 24,
+      "glassOpacity": 0.9,
+      "borderGlow": 0.45,
+      "accentColor": "#FF9EC4"
+    },
+    "particles": {
+      "builtin": "spring-sakura",
+      "svgDark": "",
+      "svgLight": "",
+      "isRising": false
+    },
+    "palette": {
+      "accentDark": "#FF9EC4",
+      "accentLight": "#D94C82",
+      "scrimDark": "#10121E",
+      "scrimLight": "#F8F8F5"
+    },
+    "mascot": {
+      "enabled": true,
+      "scale": 1.0,
+      "offsetY": 0
+    }
+  }
+}

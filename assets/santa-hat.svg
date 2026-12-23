@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -34 56 40" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="cwnHatRed" x1="0.16" y1="0.06" x2="0.88" y2="0.94">
+      <stop offset="0%" stop-color="#FF5E72"/>
+      <stop offset="46%" stop-color="#DF2440"/>
+      <stop offset="100%" stop-color="#9A122B"/>
+    </linearGradient>
+    <linearGradient id="cwnHatFur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#F1F4FC"/>
+      <stop offset="100%" stop-color="#CBD6EE"/>
+    </linearGradient>
+    <radialGradient id="cwnHatPom" cx="35%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="68%" stop-color="#EFF3FC"/>
+      <stop offset="100%" stop-color="#C6D2EC"/>
+    </radialGradient>
+  </defs>
+  <!-- Subtle contact shadow cast onto her blue-violet hair -->
+  <ellipse cx="0" cy="1.8" rx="15.5" ry="3.0" fill="#2A1F42" opacity="0.28"/>
+  <!-- Pointed-droop crimson velvet Santa cone -->
+  <path d="M -13.5,-5 C -12,-17 -3,-28 6,-29.5 C 14.5,-30.5 22,-22 25.5,-10.5 C 21.5,-13.5 16.5,-16 11.5,-14.5 C 12.5,-10.5 13.2,-7.2 13.5,-5 Z"
+        fill="url(#cwnHatRed)" stroke="#2F2746" stroke-width="1.95" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Cel-shaded inner fold & specular highlight crescent -->
+  <path d="M 11.5,-14.5 C 6.5,-17.5 1,-16.2 -3.5,-12.5" fill="none" stroke="#8C1028" stroke-width="1.45" stroke-linecap="round" opacity="0.65"/>
+  <path d="M -8.5,-10.5 C -7.2,-19 0,-25 6.5,-25.5" fill="none" stroke="#FF97A6" stroke-width="2.1" stroke-linecap="round" opacity="0.65"/>
+  <!-- Plush scalloped white fur brim -->
+  <path d="M -15.8,-2.4 C -17.2,-6.4 -14,-9.8 -10,-8.6 C -7.5,-11 -3.2,-11 -0.4,-9.2 C 2.4,-11.2 6.8,-11 9.6,-8.6 C 13.6,-9.8 17.2,-6.4 15.8,-2.4 C 15.2,0.6 11.6,1.6 8.2,0.6 C 5.2,2.0 1.2,2.0 -1.4,0.7 C -4.6,2.0 -8.6,1.8 -11,0.4 C -14,1.2 -15.5,-0.2 -15.8,-2.4 Z"
+        fill="url(#cwnHatFur)" stroke="#2F2746" stroke-width="1.9" stroke-linejoin="round"/>
+  <!-- Fluffy white pom-pom at drooping tip -->
+  <circle cx="25.8" cy="-8.2" r="5.5" fill="url(#cwnHatPom)" stroke="#2F2746" stroke-width="1.85"/>
+  <circle cx="24.2" cy="-9.9" r="1.4" fill="#FFFFFF" opacity="0.92"/>
+</svg>
